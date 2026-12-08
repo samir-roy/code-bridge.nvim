@@ -4,11 +4,12 @@ local M = {}
 -- Default configuration
 local config = {
   tmux = {
-    target_mode = 'window_name', -- 'window_name', 'current_window', 'current_session', 'find_process'
-    window_name = 'claude',      -- window name to search for when target_mode = 'window_name'
-    process_name = 'claude',     -- process name(s) to search for when target_mode is not window_name
-    switch_to_target = true,     -- whether to switch to the target after sending
-    find_node_process = false,   -- whether to look for node processes with matching name
+    target_mode = 'window_name',     -- 'window_name', 'current_window', 'current_session', 'find_process'
+    window_name = 'claude',          -- window name to search for when target_mode = 'window_name'
+    process_name = 'claude',         -- process name(s) to search for when target_mode is not window_name
+    switch_to_target = true,         -- whether to switch to the target after sending
+    find_node_process = false,       -- whether to look for node processes with matching name
+    always_copy_to_clipboard = true, -- whether to copy to clipboard even when sending succeeds
   },
   interactive = {
     use_telescope = false, -- whether to use telescope for prompt input (if available)
@@ -544,17 +545,23 @@ end
 
 -- Send message to tmux target
 local function send_to_tmux_target(message)
-  -- Check shell error and fallback to clipboard if needed
+  local function fallback_to_clipboard(error_message)
+    vim.fn.setreg('+', message)
+    print(error_message .. ", copied to clipboard")
+  end
+
   local function check_shell_error(error_message)
     if vim.v.shell_error == 0 then
       return false
     end
-    print(error_message .. ", copied to clipboard")
+    fallback_to_clipboard(error_message)
     return true
   end
 
-  -- Always copy to clipboard (helpful in case claude code vim mode is not in insert mode)
-  vim.fn.setreg('+', message)
+  -- Helpful in case claude code vim mode is not in insert mode
+  if config.tmux.always_copy_to_clipboard then
+    vim.fn.setreg('+', message)
+  end
 
   -- Check if we're in a tmux session
   vim.fn.system('tmux display-message -p "#{session_name}" 2>/dev/null')
@@ -563,7 +570,7 @@ local function send_to_tmux_target(message)
   -- Find tmux target
   local target, error_msg = find_tmux_target()
   if not target then
-    print(error_msg .. ", copied to clipboard")
+    fallback_to_clipboard(error_msg)
     return
   end
 
@@ -577,7 +584,7 @@ local function send_to_tmux_target(message)
     vim.fn.delete(temp_file)
     if check_shell_error("failed to send to " .. target) then return end
   else
-    print("failed to create temp file, copied to clipboard")
+    fallback_to_clipboard("failed to create temp file")
     return
   end
 
