@@ -65,7 +65,8 @@ COMMANDS                                                  *code-bridge-commands*
                             - Visual mode: @filename.ext#L1-5
                             
                             Behavior:
-                            1. Copies context to clipboard
+                            1. Copies context to clipboard (unless
+                               always_copy_to_clipboard = false)
                             2. Checks for tmux session
                             3. Looks for window named "claude"
                             4. Sends context and switches to claude window
@@ -184,6 +185,9 @@ Configuration options: >
 
         -- whether to look for node processes with matching name
         find_node_process = false,
+
+        -- whether to copy to clipboard even when sending succeeds
+        always_copy_to_clipboard = true,
       },
 
       interactive = {
@@ -224,6 +228,11 @@ find_node_process: Some agents like Claude Code run inside a node.js process
   (default: false)
 
 switch_to_target: Whether to switch to the target after sending context
+  (default: true)
+
+always_copy_to_clipboard: Whether to copy the context to the clipboard even
+  when sending succeeds. Set to false to only copy as a fallback when sending
+  fails
   (default: true)
 
                                                       *code-bridge-interactive-options*

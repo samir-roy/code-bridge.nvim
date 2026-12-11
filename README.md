@@ -231,12 +231,13 @@ The plugin works out of the box with no configuration required, with the followi
 ```
 {
   tmux = {
-    target_mode = 'window_name', -- 'window_name', 'current_window', 'current_session', 'find_process'
-    window_name = 'claude',      -- window name to search for when target_mode = 'window_name'
-    process_name = 'claude',     -- process name(s) to search for when target_mode is
-                                    'current_window', 'current_session' or 'find_process'
-    switch_to_target = true,     -- whether to switch to the target after sending
-    find_node_process = false,   -- whether to look for node processes with matching name
+    target_mode = 'window_name',     -- 'window_name', 'current_window', 'current_session', 'find_process'
+    window_name = 'claude',          -- window name to search for when target_mode = 'window_name'
+    process_name = 'claude',         -- process name(s) to search for when target_mode is
+                                        'current_window', 'current_session' or 'find_process'
+    switch_to_target = true,         -- whether to switch to the target after sending
+    find_node_process = false,       -- whether to look for node processes with matching name
+    always_copy_to_clipboard = true, -- whether to copy to clipboard even when sending succeeds
   },
   interactive = {
     use_telescope = false,       -- whether to use telescope for prompt input (if available)
@@ -262,6 +263,8 @@ The plugin works out of the box with no configuration required, with the followi
 - `find_node_process`: In case the agent runs inside a node.js process, enabling this will look for the
   `'process_name'` in the command of node processes (default: `false`)
 - `switch_to_target`: Whether to switch to the target after sending context (default: `true`)
+- `always_copy_to_clipboard`: Whether to copy the context to the clipboard even when sending succeeds. Set to `false`
+  to only copy as a fallback when sending fails (default: `true`)
 
 ### Interactive prompt options
 
